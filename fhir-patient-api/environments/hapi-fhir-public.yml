@@ -1,0 +1,4 @@
+name: hapi-fhir-public
+variables:
+  - name: base_url
+    value: https://server.fire.ly

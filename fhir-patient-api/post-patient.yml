@@ -1,0 +1,51 @@
+info:
+  name: post-patient
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{base_url}}/Patient"
+  headers:
+    - name: Content-Type
+      value: application/fhir+json
+    - name: Accept
+      value: application/fhir+json
+  body:
+    type: json
+    data: |-
+      {
+          "resourceType": "Patient",
+          "name": [
+            {
+              "use": "official",
+              "family": "Nguyen",
+              "given": ["An"]
+            }
+          ],
+          "gender": "unknown",
+          "birthDate": "1990-01-15"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = res.getBody();
+        bru.setVar("patient_id", body.id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
+    - expression: res.body.resourceType
+      operator: eq
+      value: Patient
+    - expression: res.body.id
+      operator: isString
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
